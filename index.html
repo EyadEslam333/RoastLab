@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ROAST // LAB — Specialty Coffee Roastery & Brew Guide</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;0,800;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        espresso: '#14110F',
+                        roast: '#1E1916',
+                        crema: '#2B231E',
+                        cream: '#F5EFE6',
+                        parchment: '#C7BBAE',
+                        copper: '#C87D55',
+                        terracotta: '#A85E38',
+                        sage: '#8C9A7A',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #14110F; }
+        ::-webkit-scrollbar-thumb { background: #2B231E; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #C87D55; }
+        .subtle-grid {
+            background-size: 36px 36px;
+            background-image:
+                linear-gradient(to right, rgba(245, 239, 230, 0.03) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(245, 239, 230, 0.03) 1px, transparent 1px);
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #C87D55;
+            cursor: pointer;
+            border: 3px solid #F5EFE6;
+            box-shadow: 0 0 12px rgba(200, 125, 85, 0.55);
+        }
+    </style>
+</head>
+<body class="bg-espresso text-cream font-sans antialiased selection:bg-copper selection:text-espresso overflow-x-hidden">
+
+    <!-- ==================== STICKY GLASSMORPHIC HEADER ==================== -->
+    <header class="fixed top-0 inset-x-0 z-40 bg-espresso/85 backdrop-blur-xl border-b border-cream/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <!-- Brand Mark -->
+                <a href="#top" class="flex items-center gap-3 group">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-copper to-terracotta flex items-center justify-center text-espresso shadow-lg shadow-copper/20 group-hover:scale-105 transition-transform">
+                        <i class="fa-solid fa-mug-hot text-lg"></i>
+                    </div>
+                    <div>
+                        <div class="font-mono font-bold text-lg sm:text-xl tracking-tight text-cream flex items-center gap-1.5">
+                            <span>ROAST</span>
+                            <span class="text-copper">//</span>
+                            <span>LAB</span>
+                        </div>
+                        <span class="block text-[10px] font-mono uppercase tracking-[0.25em] text-parchment">Micro-Lot Roastery</span>
+                    </div>
+                </a>
+
+                <!-- Desktop Navigation -->
+                <nav class="hidden md:flex items-center gap-1 bg-roast p-1.5 rounded-2xl border border-cream/10">
+                    <a href="#catalog" class="px-4 py-2 rounded-xl text-xs font-semibold text-cream hover:bg-crema transition-colors">Single Origins</a>
+                    <a href="#brew-lab" class="px-4 py-2 rounded-xl text-xs font-semibold text-parchment hover:text-cream hover:bg-crema transition-colors flex items-center gap-1.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-sage"></span>
+                        <span>Brew Lab</span>
+                    </a>
+                    <a href="#subscriptions" class="px-4 py-2 rounded-xl text-xs font-semibold text-parchment hover:text-cream hover:bg-crema transition-colors">Subscriptions</a>
+                    <a href="#story" class="px-4 py-2 rounded-xl text-xs font-semibold text-parchment hover:text-cream hover:bg-crema transition-colors">Roastery Story</a>
+                </nav>
+
+                <!-- Tasting Bag Trigger -->
+                <div class="flex items-center gap-3">
+                    <button id="open-bag-btn" aria-label="Open Tasting Bag" class="relative flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-roast hover:bg-crema border border-cream/15 text-xs sm:text-sm font-semibold text-cream transition-all shadow-lg">
+                        <i class="fa-solid fa-bag-shopping text-copper"></i>
+                        <span class="hidden sm:inline">Tasting Bag</span>
+                        <span id="bag-count-badge" class="px-2 py-0.5 rounded-full bg-copper text-espresso font-mono text-xs font-bold">0</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mobile Quick Jump Bar -->
+            <div class="flex md:hidden items-center justify-between gap-2 pb-3 overflow-x-auto">
+                <a href="#catalog" class="flex-1 text-center py-2 px-3 rounded-xl bg-roast border border-cream/10 text-[11px] font-semibold text-cream whitespace-nowrap">Single Origins</a>
+                <a href="#brew-lab" class="flex-1 text-center py-2 px-3 rounded-xl bg-roast border border-cream/10 text-[11px] font-semibold text-sage whitespace-nowrap">Brew Lab</a>
+                <a href="#subscriptions" class="flex-1 text-center py-2 px-3 rounded-xl bg-roast border border-cream/10 text-[11px] font-semibold text-cream whitespace-nowrap">Subscriptions</a>
+                <a href="#story" class="flex-1 text-center py-2 px-3 rounded-xl bg-roast border border-cream/10 text-[11px] font-semibold text-cream whitespace-nowrap">Story</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== HERO SECTION ==================== -->
+    <section id="top" class="relative pt-32 md:pt-28 pb-16 sm:pb-24 border-b border-cream/10 subtle-grid overflow-hidden">
+        <div class="absolute -top-32 -left-24 w-96 h-96 bg-copper/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute bottom-0 -right-24 w-96 h-96 bg-sage/10 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+                <!-- Editorial Copy -->
+                <div class="lg:col-span-6 space-y-6">
+                    <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-roast border border-copper/40 text-xs font-mono text-copper">
+                        <span class="w-2 h-2 rounded-full bg-sage animate-pulse"></span>
+                        <span>ROASTING DAILY // BATCH #048 LIVE</span>
+                    </div>
+
+                    <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.08] text-cream">
+                        Precision Roasting. <br>
+                        <span class="italic font-normal text-copper">Botanical Clarity.</span>
+                    </h1>
+
+                    <p class="text-parchment text-sm sm:text-base max-w-xl leading-relaxed">
+                        Small-batch single-origin micro-lots roasted on Loring S15 Falcon drum roasters to preserve delicate terroir, volatile aromatics, and clean sweetness—paired with calibrated extraction recipes.
+                    </p>
+
+                    <div class="flex flex-wrap items-center gap-3 pt-2">
+                        <a href="#catalog" class="px-6 py-3.5 rounded-xl bg-copper hover:brightness-110 text-espresso font-bold text-sm flex items-center gap-2.5 shadow-xl shadow-copper/20 transition-all">
+                            <span>Explore Single Origins</span>
+                            <i class="fa-solid fa-arrow-down text-xs"></i>
+                        </a>
+                        <a href="#brew-lab" class="px-6 py-3.5 rounded-xl bg-roast hover:bg-crema border border-cream/15 text-cream font-semibold text-sm flex items-center gap-2.5 transition-all">
+                            <i class="fa-solid fa-stopwatch text-sage"></i>
+                            <span>Launch Brew Lab</span>
+                        </a>
+                    </div>
+
+                    <!-- Micro Telemetry Strip -->
+                    <div class="grid grid-cols-3 gap-4 pt-6 border-t border-cream/10 max-w-lg font-mono">
+                        <div>
+                            <span class="block text-[10px] uppercase text-parchment">Development</span>
+                            <span class="text-sm sm:text-base font-bold text-cream">14.2% DTR</span>
+                        </div>
+                        <div>
+                            <span class="block text-[10px] uppercase text-parchment">Drop Temp</span>
+                            <span class="text-sm sm:text-base font-bold text-copper">204.5 °C</span>
+                        </div>
+                        <div>
+                            <span class="block text-[10px] uppercase text-parchment">Ship Window</span>
+                            <span class="text-sm sm:text-base font-bold text-sage">&lt; 24 Hours</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Featured Micro-Lot Card & Roast Telemetry -->
+                <div class="lg:col-span-6">
+                    <div class="rounded-3xl bg-roast border border-cream/10 overflow-hidden shadow-2xl">
+                        <div class="relative h-64 sm:h-72 overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1200&q=80"
+                                 onerror="this.src='https://placehold.co/900x500/1E1916/C87D55?text=ROAST+%2F%2F+LAB+Batch+%23048'"
+                                 alt="Specialty pour-over coffee extraction"
+                                 class="w-full h-full object-cover object-center">
+                            <div class="absolute inset-0 bg-gradient-to-t from-roast via-roast/30 to-transparent"></div>
+                            <div class="absolute top-4 left-4 flex items-center gap-2">
+                                <span class="px-3 py-1 rounded-full bg-espresso/85 backdrop-blur-md border border-cream/15 font-mono text-[11px] text-cream font-semibold">
+                                    FEATURED MICRO-LOT
+                                </span>
+                                <span class="px-3 py-1 rounded-full bg-sage/20 backdrop-blur-md border border-sage/40 font-mono text-[11px] text-sage font-bold">
+                                    LIGHT ROAST
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="p-6 sm:p-7 space-y-5">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <div>
+                                    <span class="font-mono text-xs text-copper uppercase tracking-wider">Batch #048 // Gedeb Worka</span>
+                                    <h2 class="font-serif text-2xl sm:text-3xl font-bold text-cream mt-0.5">Ethiopia Yirgacheffe</h2>
+                                </div>
+                                <span class="font-mono text-xl font-bold text-cream">$22.00 <span class="text-xs font-normal text-parchment">/ 250g</span></span>
+                            </div>
+
+                            <p class="text-xs sm:text-sm text-parchment leading-relaxed">
+                                Washed heirloom varietals grown at 2,150 MASL. Silky bergamot acidity layered with white jasmine florals and candied Meyer lemon finish.
+                            </p>
+
+                            <div class="grid grid-cols-3 gap-3 p-3.5 rounded-2xl bg-espresso/80 border border-cream/10 font-mono text-xs">
+                                <div>
+                                    <span class="block text-[10px] text-parchment">ELEVATION</span>
+                                    <span class="font-bold text-cream">2,150 MASL</span>
+                                </div>
+                                <div>
+                                    <span class="block text-[10px] text-parchment">PROCESS</span>
+                                    <span class="font-bold text-sage">Washed</span>
+                                </div>
+                                <div>
+                                    <span class="block text-[10px] text-parchment">CUPPING</span>
+                                    <span class="font-bold text-copper">89.5 PTS</span>
+                                </div>
+                            </div>
+
+                            <div class="flex flex-wrap items-center gap-3 pt-1">
+                                <button onclick="addToBag('ethiopia')" class="flex-1 py-3 px-4 rounded-xl bg-copper hover:brightness-110 text-espresso font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-plus"></i>
+                                    <span>Add 250g to Bag</span>
+                                </button>
+                                <button onclick="loadBeanIntoBrewLab('ethiopia')" class="py-3 px-4 rounded-xl bg-crema hover:bg-cream/15 border border-cream/15 text-cream font-semibold text-xs sm:text-sm transition-all flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-flask text-sage"></i>
+                                    <span>Load Recipe</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== INTERACTIVE BEAN ORIGIN & FLAVOR CATALOG ==================== -->
+    <section id="catalog" class="py-16 sm:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
+            <div>
+                <span class="font-mono text-xs uppercase tracking-widest text-copper font-bold">01 // Seasonal Harvests</span>
+                <h2 class="font-serif text-3xl sm:text-4xl font-bold text-cream mt-1">Single Origin & Signature Lots</h2>
+                <p class="text-parchment text-sm mt-2">Filter by roast development or sensory profile, or load any lot directly into the Brew Lab.</p>
+            </div>
+
+            <!-- Reset Filters Button -->
+            <button id="reset-filters-btn" class="self-start lg:self-auto px-4 py-2.5 rounded-xl bg-roast hover:bg-crema border border-cream/10 text-xs font-mono text-parchment hover:text-cream transition-colors">
+                <i class="fa-solid fa-rotate-left mr-1.5"></i>Reset All Filters
+            </button>
+        </div>
+
+        <!-- Dual Filter Controls: Roast Level & Flavor Profile -->
+        <div class="p-5 rounded-3xl bg-roast border border-cream/10 mb-8 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+                <span class="font-mono text-xs uppercase tracking-wider text-parchment w-32 flex-shrink-0">Roast Level:</span>
+                <div id="roast-filters" class="flex flex-wrap gap-2">
+                    <button data-roast="All" class="roast-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-copper text-espresso transition-all">All Roasts</button>
+                    <button data-roast="Light" class="roast-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-espresso text-parchment border border-cream/10 hover:text-cream transition-all">Light</button>
+                    <button data-roast="Medium" class="roast-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-espresso text-parchment border border-cream/10 hover:text-cream transition-all">Medium</button>
+                    <button data-roast="Dark" class="roast-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-espresso text-parchment border border-cream/10 hover:text-cream transition-all">Dark</button>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row sm:items-center gap-3 pt-3 border-t border-cream/10">
+                <span class="font-mono text-xs uppercase tracking-wider text-parchment w-32 flex-shrink-0">Flavor Profile:</span>
+                <div id="flavor-filters" class="flex flex-wrap gap-2">
+                    <button data-flavor="All" class="flavor-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-sage text-espresso transition-all">All Notes</button>
+                    <button data-flavor="Fruity" class="flavor-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-espresso text-parchment border border-cream/10 hover:text-cream transition-all">Fruity</button>
+                    <button data-flavor="Floral" class="flavor-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-espresso text-parchment border border-cream/10 hover:text-cream transition-all">Floral</button>
+                    <button data-flavor="Chocolatey" class="flavor-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-espresso text-parchment border border-cream/10 hover:text-cream transition-all">Chocolatey</button>
+                    <button data-flavor="Nutty" class="flavor-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-espresso text-parchment border border-cream/10 hover:text-cream transition-all">Nutty</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Coffee Grid -->
+        <div id="coffee-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7">
+            <!-- Dynamically populated -->
+        </div>
+    </section>
+
+    <!-- ==================== INTERACTIVE BREW RATIO CALCULATOR & LIVE TIMER ("BREW LAB") ==================== -->
+    <section id="brew-lab" class="py-16 sm:py-24 bg-roast border-y border-cream/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+                <div>
+                    <span class="font-mono text-xs uppercase tracking-widest text-sage font-bold">02 // Extraction Telemetry</span>
+                    <h2 class="font-serif text-3xl sm:text-4xl font-bold text-cream mt-1">Interactive Brew Lab & Live Timer</h2>
+                    <p class="text-parchment text-sm mt-2">Dial in your coffee dose, calculate exact bloom and total water weights, and follow the live extraction timer.</p>
+                </div>
+
+                <!-- Active Loaded Bean Indicator -->
+                <div id="active-bean-banner" class="px-4 py-2.5 rounded-2xl bg-espresso border border-copper/30 flex items-center gap-3">
+                    <i class="fa-solid fa-seedling text-copper text-xs"></i>
+                    <div class="text-xs">
+                        <span class="text-parchment block font-mono text-[10px]">CALIBRATED FOR:</span>
+                        <span id="brew-bean-name" class="font-bold text-cream">Ethiopia Yirgacheffe (Light)</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Brew Method Selector Pills -->
+            <div id="method-selector" class="grid grid-cols-2 sm:grid-cols-5 gap-3 mb-8">
+                <!-- Populated via JS -->
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <!-- Left Column: Ratio Calculator & Parameters -->
+                <div class="lg:col-span-6 rounded-3xl bg-espresso border border-cream/10 p-6 sm:p-8 flex flex-col justify-between space-y-6">
+                    <div class="space-y-5">
+                        <div class="flex items-center justify-between border-b border-cream/10 pb-4">
+                            <div>
+                                <h3 id="method-title" class="font-serif text-2xl font-bold text-cream">V60 Pour-Over</h3>
+                                <p id="method-subtitle" class="text-xs font-mono text-copper mt-0.5">Golden Ratio 1:16 // Clarity & Acidity</p>
+                            </div>
+                            <span id="method-ratio-badge" class="px-3 py-1.5 rounded-xl bg-roast border border-cream/15 font-mono text-sm font-bold text-sage">1 : 16</span>
+                        </div>
+
+                        <!-- Coffee Dose Slider & Input -->
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between">
+                                <label for="dose-input" class="font-mono text-xs uppercase tracking-wider text-parchment">Coffee Dose (Grams)</label>
+                                <div class="flex items-center bg-roast border border-cream/15 rounded-xl px-3 py-1.5">
+                                    <input type="number" id="dose-input" min="10" max="60" step="1" value="20"
+                                        class="w-16 bg-transparent font-mono text-lg font-bold text-copper text-right focus:outline-none">
+                                    <span class="font-mono text-xs text-parchment ml-1.5">g</span>
+                                </div>
+                            </div>
+
+                            <input type="range" id="dose-slider" min="10" max="60" step="1" value="20"
+                                class="w-full h-2 bg-roast rounded-lg appearance-none cursor-pointer">
+
+                            <div class="flex justify-between font-mono text-[10px] text-parchment">
+                                <span>10g (Single)</span>
+                                <span>20g (Standard)</span>
+                                <span>40g (Carafe)</span>
+                                <span>60g (Batch)</span>
+                            </div>
+                        </div>
+
+                        <!-- 4 Live Calculated Extraction Cards -->
+                        <div class="grid grid-cols-2 gap-3.5 pt-2">
+                            <div class="p-4 rounded-2xl bg-roast border border-cream/10">
+                                <span class="block font-mono text-[10px] uppercase text-parchment">Total Water Yield</span>
+                                <span id="calc-water" class="font-mono text-2xl font-bold text-cream mt-1 block">320 g</span>
+                                <span class="text-[11px] text-parchment">Filtered 90–120 ppm</span>
+                            </div>
+
+                            <div class="p-4 rounded-2xl bg-roast border border-cream/10">
+                                <span class="block font-mono text-[10px] uppercase text-parchment">Bloom Water (2.5x)</span>
+                                <span id="calc-bloom" class="font-mono text-2xl font-bold text-copper mt-1 block">50 g</span>
+                                <span class="text-[11px] text-parchment">Saturate & degas</span>
+                            </div>
+
+                            <div class="p-4 rounded-2xl bg-roast border border-cream/10">
+                                <span class="block font-mono text-[10px] uppercase text-parchment">Water Temperature</span>
+                                <span id="calc-temp" class="font-mono text-2xl font-bold text-sage mt-1 block">94 °C</span>
+                                <span id="calc-temp-note" class="text-[11px] text-parchment">Tuned for Light Roast</span>
+                            </div>
+
+                            <div class="p-4 rounded-2xl bg-roast border border-cream/10">
+                                <span class="block font-mono text-[10px] uppercase text-parchment">Grind Calibration</span>
+                                <span id="calc-grind" class="font-mono text-base sm:text-lg font-bold text-cream mt-1.5 block">Medium-Fine</span>
+                                <span id="calc-microns" class="text-[11px] font-mono text-parchment">~550–650 µm</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Cup Presets -->
+                    <div class="pt-4 border-t border-cream/10 flex items-center justify-between gap-2">
+                        <span class="font-mono text-[11px] text-parchment">Quick Dose:</span>
+                        <div class="flex gap-2">
+                            <button type="button" data-dose="15" class="quick-dose-btn px-3 py-1.5 rounded-lg bg-roast hover:bg-crema border border-cream/10 font-mono text-xs text-cream">15g</button>
+                            <button type="button" data-dose="20" class="quick-dose-btn px-3 py-1.5 rounded-lg bg-roast hover:bg-crema border border-cream/10 font-mono text-xs text-cream">20g</button>
+                            <button type="button" data-dose="30" class="quick-dose-btn px-3 py-1.5 rounded-lg bg-roast hover:bg-crema border border-cream/10 font-mono text-xs text-cream">30g</button>
+                            <button type="button" data-dose="45" class="quick-dose-btn px-3 py-1.5 rounded-lg bg-roast hover:bg-crema border border-cream/10 font-mono text-xs text-cream">45g</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Live Step-by-Step Brew Timer -->
+                <div class="lg:col-span-6 rounded-3xl bg-espresso border border-cream/10 p-6 sm:p-8 flex flex-col justify-between space-y-6">
+                    <!-- Circular SVG Ring & Digital Readout -->
+                    <div class="flex flex-col sm:flex-row items-center gap-6 pb-6 border-b border-cream/10">
+                        <div class="relative w-40 h-40 flex items-center justify-center flex-shrink-0">
+                            <svg class="w-full h-full -rotate-90" viewBox="0 0 120 120">
+                                <circle cx="60" cy="60" r="52" fill="none" stroke="#2B231E" stroke-width="8"/>
+                                <circle id="timer-ring" cx="60" cy="60" r="52" fill="none" stroke="#C87D55" stroke-width="8" stroke-linecap="round"
+                                    stroke-dasharray="326.72" stroke-dashoffset="326.72" class="transition-all duration-300"/>
+                            </svg>
+                            <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                                <span id="timer-display" class="font-mono text-3xl font-bold text-cream tracking-tight">00:00</span>
+                                <span id="timer-total-label" class="font-mono text-[10px] text-parchment mt-0.5">/ 03:00 TARGET</span>
+                            </div>
+                        </div>
+
+                        <div class="flex-1 text-center sm:text-left space-y-3">
+                            <span id="current-phase-badge" class="inline-block px-3 py-1 rounded-full bg-sage/20 text-sage border border-sage/40 font-mono text-[11px] font-bold uppercase">
+                                READY TO BREW
+                            </span>
+                            <h4 id="current-phase-title" class="font-serif text-xl sm:text-2xl font-bold text-cream">
+                                Rinse Filter & Preheat Vessel
+                            </h4>
+                            <p id="current-phase-desc" class="text-xs sm:text-sm text-parchment leading-relaxed">
+                                Press Start as your first drop of bloom water hits the coffee bed.
+                            </p>
+
+                            <!-- Timer Controls -->
+                            <div class="flex items-center justify-center sm:justify-start gap-2.5 pt-1">
+                                <button id="timer-start-btn" class="px-5 py-2.5 rounded-xl bg-sage hover:brightness-110 text-espresso font-bold text-xs flex items-center gap-2 transition-all">
+                                    <i class="fa-solid fa-play"></i>
+                                    <span>Start</span>
+                                </button>
+                                <button id="timer-pause-btn" disabled class="px-4 py-2.5 rounded-xl bg-roast border border-cream/15 text-cream font-semibold text-xs disabled:opacity-40 flex items-center gap-2 hover:bg-crema transition-all">
+                                    <i class="fa-solid fa-pause"></i>
+                                    <span>Pause</span>
+                                </button>
+                                <button id="timer-reset-btn" class="px-4 py-2.5 rounded-xl bg-roast border border-cream/15 text-parchment hover:text-cream font-semibold text-xs flex items-center gap-2 hover:bg-crema transition-all">
+                                    <i class="fa-solid fa-rotate-left"></i>
+                                    <span>Reset</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step-by-Step Phase Timeline -->
+                    <div class="space-y-2.5">
+                        <div class="flex items-center justify-between font-mono text-[11px] text-parchment">
+                            <span>EXTRACTION STAGES</span>
+                            <span>TARGET WEIGHTS</span>
+                        </div>
+                        <div id="brew-phases-list" class="space-y-2">
+                            <!-- Dynamically populated -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== ROASTERY CRAFT & RECURRING COFFEE BOX CONFIGURATOR ==================== -->
+    <section id="subscriptions" class="py-16 sm:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div id="story" class="text-center max-w-2xl mx-auto mb-14 space-y-3">
+            <span class="font-mono text-xs uppercase tracking-widest text-copper font-bold">03 // Roastery Craft & Subscriptions</span>
+            <h2 class="font-serif text-3xl sm:text-4xl font-bold text-cream">From Harvest to Hopper</h2>
+            <p class="text-parchment text-sm sm:text-base">
+                Transparent farm-gate pricing, small-batch thermal profiling, and custom recurring deliveries tailored to your daily ritual.
+            </p>
+        </div>
+
+        <!-- 3-Column Breakdown -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8">
+            <!-- Pillar 1: Freshness Guarantee -->
+            <div class="rounded-3xl bg-roast border border-cream/10 p-7 flex flex-col justify-between space-y-6">
+                <div class="space-y-4">
+                    <div class="w-12 h-12 rounded-2xl bg-copper/15 border border-copper/30 text-copper flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-fire-burner"></i>
+                    </div>
+                    <span class="font-mono text-[11px] uppercase tracking-widest text-copper block">24-Hour Roast-to-Ship</span>
+                    <h3 class="font-serif text-2xl font-bold text-cream">Peak Degassing Guarantee</h3>
+                    <p class="text-sm text-parchment leading-relaxed">
+                        Every bag is roasted to order and stamped with its exact batch number and roast curve timestamp. Nitrogen-flushed one-way valve bags lock in volatile aromatics so beans arrive right at their optimal resting window.
+                    </p>
+                </div>
+                <div class="pt-4 border-t border-cream/10 flex items-center justify-between font-mono text-xs text-parchment">
+                    <span>Optimal Brew Window</span>
+                    <span class="text-cream font-bold">Days 7 – 35 Post-Roast</span>
+                </div>
+            </div>
+
+            <!-- Pillar 2: Direct Trade Sourcing -->
+            <div class="rounded-3xl bg-roast border border-cream/10 p-7 flex flex-col justify-between space-y-6">
+                <div class="space-y-4">
+                    <div class="w-12 h-12 rounded-2xl bg-sage/15 border border-sage/30 text-sage flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-earth-americas"></i>
+                    </div>
+                    <span class="font-mono text-[11px] uppercase tracking-widest text-sage block">Transparent Lot Ledgers</span>
+                    <h3 class="font-serif text-2xl font-bold text-cream">Direct Trade Partnerships</h3>
+                    <p class="text-sm text-parchment leading-relaxed">
+                        We partner directly with smallholder washing stations and family estates across Ethiopia, Colombia, Kenya, and Central America—paying an average of 2.8x the commodity C-market price to fund regenerative agronomy.
+                    </p>
+                </div>
+                <div class="pt-4 border-t border-cream/10 flex items-center justify-between font-mono text-xs text-parchment">
+                    <span>Avg. Farm Gate Premium</span>
+                    <span class="text-sage font-bold">+185% Above C-Price</span>
+                </div>
+            </div>
+
+            <!-- Pillar 3: Recurring Coffee Box Configurator -->
+            <div class="rounded-3xl bg-gradient-to-b from-crema to-roast border border-copper/40 p-7 flex flex-col justify-between space-y-5 shadow-xl shadow-copper/5">
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between">
+                        <span class="px-3 py-1 rounded-full bg-copper/20 text-copper font-mono text-[10px] font-bold uppercase tracking-wider">Save 15% + Free Ship</span>
+                        <i class="fa-solid fa-box-open text-copper text-lg"></i>
+                    </div>
+                    <h3 class="font-serif text-2xl font-bold text-cream">Recurring Roaster's Box</h3>
+
+                    <!-- Cadence Selector -->
+                    <div class="space-y-1.5">
+                        <label class="block font-mono text-[10px] uppercase text-parchment">Delivery Cadence</label>
+                        <div class="grid grid-cols-2 gap-2" id="sub-cadence-group">
+                            <button type="button" data-cadence="Every 2 Weeks" class="sub-cadence-btn py-2 px-3 rounded-xl bg-copper text-espresso font-bold text-xs transition-all">Every 2 Weeks</button>
+                            <button type="button" data-cadence="Monthly" class="sub-cadence-btn py-2 px-3 rounded-xl bg-espresso text-parchment border border-cream/10 font-semibold text-xs hover:text-cream transition-all">Monthly</button>
+                        </div>
+                    </div>
+
+                    <!-- Bag Quantity Selector -->
+                    <div class="space-y-1.5">
+                        <label class="block font-mono text-[10px] uppercase text-parchment">Bags Per Shipment (250g)</label>
+                        <div class="grid grid-cols-2 gap-2" id="sub-bags-group">
+                            <button type="button" data-bags="2" data-price="36" class="sub-bags-btn py-2 px-3 rounded-xl bg-sage text-espresso font-bold text-xs transition-all">2 Bags ($36)</button>
+                            <button type="button" data-bags="4" data-price="68" class="sub-bags-btn py-2 px-3 rounded-xl bg-espresso text-parchment border border-cream/10 font-semibold text-xs hover:text-cream transition-all">4 Bags ($68)</button>
+                        </div>
+                    </div>
+
+                    <!-- Grind Preference -->
+                    <div class="space-y-1.5">
+                        <label for="sub-grind-select" class="block font-mono text-[10px] uppercase text-parchment">Grind Preparation</label>
+                        <select id="sub-grind-select" class="w-full px-3.5 py-2.5 rounded-xl bg-espresso border border-cream/15 text-xs font-semibold text-cream focus:outline-none focus:border-copper">
+                            <option value="Whole Bean">Whole Bean (Recommended)</option>
+                            <option value="V60 / Pour-Over">V60 / Filter Grind</option>
+                            <option value="Espresso">Espresso Fine Grind</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button id="add-sub-box-btn" class="w-full py-3.5 rounded-xl bg-copper hover:brightness-110 text-espresso font-bold text-xs sm:text-sm transition-all shadow-lg shadow-copper/20 flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-plus"></i>
+                    <span id="sub-btn-label">Add 2-Bag Box ($36.00)</span>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="bg-roast border-t border-cream/10 py-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-2.5 font-mono font-bold text-sm">
+                <i class="fa-solid fa-mug-hot text-copper"></i>
+                <span>ROAST // LAB</span>
+                <span class="text-parchment font-normal text-xs ml-2">Small-Batch Specialty Roastery</span>
+            </div>
+            <p class="text-xs text-parchment font-mono">Roasted daily on Loring S15 Falcon • Portland & Cairo</p>
+        </div>
+    </footer>
+
+    <!-- ==================== SLIDE-OUT TASTING BAG DRAWER ==================== -->
+    <div id="bag-backdrop" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden opacity-0 transition-opacity duration-300"></div>
+    <aside id="bag-drawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-roast border-l border-cream/10 z-50 transform translate-x-full transition-transform duration-300 flex flex-col shadow-2xl">
+        <!-- Drawer Header -->
+        <div class="p-6 border-b border-cream/10 flex items-center justify-between bg-espresso">
+            <div class="flex items-center gap-3">
+                <i class="fa-solid fa-bag-shopping text-copper text-lg"></i>
+                <div>
+                    <h3 class="font-serif font-bold text-xl text-cream">Tasting Bag</h3>
+                    <p class="text-[11px] font-mono text-parchment">Roasted Fresh Upon Order</p>
+                </div>
+            </div>
+            <button id="close-bag-btn" aria-label="Close Bag" class="w-9 h-9 rounded-xl bg-crema hover:bg-cream/15 text-parchment hover:text-cream flex items-center justify-center transition-colors">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <!-- Free Shipping Progress Bar -->
+        <div class="px-6 py-3.5 bg-crema/60 border-b border-cream/10 space-y-2">
+            <div class="flex items-center justify-between font-mono text-[11px]">
+                <span id="shipping-status-text" class="text-cream">Add $45.00 for complimentary express shipping</span>
+                <span id="shipping-pct-text" class="text-sage font-bold">0%</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-espresso overflow-hidden">
+                <div id="shipping-progress-bar" class="h-full bg-sage rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <!-- Bag Items Container -->
+        <div id="bag-items-container" class="flex-1 overflow-y-auto p-6 space-y-4">
+            <!-- Dynamically populated -->
+        </div>
+
+        <!-- Drawer Footer -->
+        <div class="p-6 border-t border-cream/10 bg-espresso space-y-4">
+            <div class="space-y-1.5 text-sm">
+                <div class="flex justify-between text-parchment text-xs font-mono">
+                    <span>Shipping</span>
+                    <span id="bag-shipping-cost">$5.00</span>
+                </div>
+                <div class="flex justify-between items-center pt-2 border-t border-cream/10">
+                    <span class="font-semibold text-cream">Subtotal</span>
+                    <span id="bag-subtotal" class="font-mono text-xl font-bold text-copper">$0.00</span>
+                </div>
+            </div>
+
+            <button id="checkout-bag-btn" disabled class="w-full py-4 rounded-xl bg-copper hover:brightness-110 text-espresso font-bold text-sm uppercase tracking-wider disabled:opacity-40 disabled:cursor-not-allowed transition-all shadow-lg shadow-copper/20">
+                Complete Roast Order
+            </button>
+        </div>
+    </aside>
+
+    <!-- Toast Banner -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-xl bg-crema border border-copper/50 text-cream text-xs font-mono shadow-2xl flex items-center gap-2.5 opacity-0 pointer-events-none transition-all duration-300 translate-y-4">
+        <i class="fa-solid fa-circle-check text-sage"></i>
+        <span id="toast-message">Added to bag</span>
+    </div>
+
+    <script>
+        const coffeeCatalog = [
+            {
+                id: 'ethiopia',
+                name: 'Ethiopia Yirgacheffe',
+                region: 'Gedeb Worka, Ethiopia',
+                roast: 'Light',
+                flavors: ['Floral', 'Fruity'],
+                notes: ['Bergamot', 'White Jasmine', 'Meyer Lemon'],
+                elevation: '2,150 MASL',
+                process: 'Washed',
+                price250g: 22.00,
+                recommendedMethod: 'v60',
+                image: 'https://images.unsplash.com/photo-1559525839-b184a4d698c7?auto=format&fit=crop&w=800&q=80'
+            },
+            {
+                id: 'colombia',
+                name: 'Colombia Huila Pink Bourbon',
+                region: 'Palestina, Huila',
+                roast: 'Light',
+                flavors: ['Fruity', 'Floral'],
+                notes: ['Blood Orange', 'Hibiscus', 'Panela Sugar'],
+                elevation: '1,900 MASL',
+                process: 'Honey Process',
+                price250g: 24.00,
+                recommendedMethod: 'chemex',
+                image: 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=800&q=80'
+            },
+            {
+                id: 'kenya',
+                name: 'Kenya Nyeri AA',
+                region: 'Karatina, Nyeri',
+                roast: 'Light',
+                flavors: ['Fruity'],
+                notes: ['Blackcurrant', 'Ruby Grapefruit', 'Cane Syrup'],
+                elevation: '1,850 MASL',
+                process: 'Double Washed',
+                price250g: 25.00,
+                recommendedMethod: 'v60',
+                image: 'https://images.unsplash.com/photo-1497935586351-b67a49e012bf?auto=format&fit=crop&w=800&q=80'
+            },
+            {
+                id: 'guatemala',
+                name: 'Guatemala Antigua',
+                region: 'Sacatepéquez Valley',
+                roast: 'Medium',
+                flavors: ['Chocolatey', 'Nutty'],
+                notes: ['Roasted Hazelnut', 'Milk Chocolate', 'Red Apple'],
+                elevation: '1,650 MASL',
+                process: 'Washed',
+                price250g: 19.50,
+                recommendedMethod: 'aeropress',
+                image: 'https://images.unsplash.com/photo-1511920170033-f8396924c348?auto=format&fit=crop&w=800&q=80'
+            },
+            {
+                id: 'brazil',
+                name: 'Brazil Cerrado Natural',
+                region: 'Patrocínio, Minas Gerais',
+                roast: 'Medium',
+                flavors: ['Nutty', 'Chocolatey'],
+                notes: ['Toasted Almond', 'Salted Caramel', 'Cocoa Nibs'],
+                elevation: '1,150 MASL',
+                process: 'Pulped Natural',
+                price250g: 18.00,
+                recommendedMethod: 'espresso',
+                image: 'https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=800&q=80'
+            },
+            {
+                id: 'sumatra',
+                name: 'Sumatra Mandheling',
+                region: 'Aceh Gayo Highlands',
+                roast: 'Dark',
+                flavors: ['Chocolatey', 'Nutty'],
+                notes: ['75% Dark Cacao', 'Cedar Spice', 'Molasses'],
+                elevation: '1,500 MASL',
+                process: 'Wet-Hulled (Giling Basah)',
+                price250g: 20.00,
+                recommendedMethod: 'frenchpress',
+                image: 'https://images.unsplash.com/photo-1447933601403-0c6688de566e?auto=format&fit=crop&w=800&q=80'
+            }
+        ];
+
+        const brewMethods = {
+            v60: {
+                id: 'v60',
+                name: 'V60 Pour-Over',
+                shortName: 'V60',
+                ratio: 16,
+                bloomMultiplier: 2.5,
+                tagline: 'Golden Ratio 1:16 // Clarity & Acidity',
+                grind: 'Medium-Fine',
+                microns: '~550–650 µm',
+                totalSeconds: 180,
+                phases: [
+                    { start: 0, end: 45, name: '01 // Bloom & Swirl', waterRatio: 0.156, desc: 'Pour bloom water evenly to saturate grounds, then gently swirl cone.' },
+                    { start: 45, end: 90, name: '02 // First Concentric Pour', waterRatio: 0.60, desc: 'Pour steadily in slow spiral circles from center outward to 60% target.' },
+                    { start: 90, end: 135, name: '03 // Second Center Pour', waterRatio: 1.0, desc: 'Top up to 100% total water weight, keeping slurry agitation gentle.' },
+                    { start: 135, end: 180, name: '04 // Final Drawdown', waterRatio: 1.0, desc: 'Give a light spin to flatten the coffee bed and allow complete drawdown.' }
+                ]
+            },
+            chemex: {
+                id: 'chemex',
+                name: 'Chemex Carafe',
+                shortName: 'Chemex',
+                ratio: 15,
+                bloomMultiplier: 2.5,
+                tagline: 'Ratio 1:15 // Tea-Like Crisp Body',
+                grind: 'Medium-Coarse',
+                microns: '~700–800 µm',
+                totalSeconds: 240,
+                phases: [
+                    { start: 0, end: 45, name: '01 // Heavy Bloom', waterRatio: 0.166, desc: 'Saturate grounds thoroughly through bonded paper filter and degas.' },
+                    { start: 45, end: 120, name: '02 // Primary Pulse Pour', waterRatio: 0.65, desc: 'Pour in steady dime-sized circles avoiding the outer paper walls.' },
+                    { start: 120, end: 180, name: '03 // Final Elevation Pour', waterRatio: 1.0, desc: 'Bring water level to 100% target weight and maintain thermal mass.' },
+                    { start: 180, end: 240, name: '04 // Clean Filter Drawdown', waterRatio: 1.0, desc: 'Allow thick paper filter to polish oils until bed is flat.' }
+                ]
+            },
+            aeropress: {
+                id: 'aeropress',
+                name: 'AeroPress Standard',
+                shortName: 'AeroPress',
+                ratio: 14,
+                bloomMultiplier: 2.0,
+                tagline: 'Ratio 1:14 // Syrupy & Sweet',
+                grind: 'Fine-Medium',
+                microns: '~450–550 µm',
+                totalSeconds: 120,
+                phases: [
+                    { start: 0, end: 30, name: '01 // Bloom & Paddle Stir', waterRatio: 0.25, desc: 'Add initial water and stir briskly 5 times to wet all pockets.' },
+                    { start: 30, end: 75, name: '02 // Fill & Vacuum Seal', waterRatio: 1.0, desc: 'Pour remaining water to 100%, insert plunger 1cm to create vacuum.' },
+                    { start: 75, end: 95, name: '03 // Gentle Swirl', waterRatio: 1.0, desc: 'Swirl chamber gently to settle crust before pressing.' },
+                    { start: 95, end: 120, name: '04 // Steady 25s Plunge', waterRatio: 1.0, desc: 'Apply consistent palm pressure until you hear the hiss.' }
+                ]
+            },
+            espresso: {
+                id: 'espresso',
+                name: 'Espresso Extraction',
+                shortName: 'Espresso',
+                ratio: 2,
+                bloomMultiplier: 1.0,
+                tagline: 'Ratio 1:2 // 9 Bar Pressure',
+                grind: 'Extra Fine',
+                microns: '~250–350 µm',
+                totalSeconds: 30,
+                phases: [
+                    { start: 0, end: 7, name: '01 // Low-Pressure Pre-Infusion', waterRatio: 0.15, desc: 'Gently saturate compacted puck at 2–3 bar before full pump ramp.' },
+                    { start: 7, end: 16, name: '02 // Tiger-Stripe Emulsion', waterRatio: 0.55, desc: 'First syrupy hazelnut drops coalesce into a steady dual stream.' },
+                    { start: 16, end: 25, name: '03 // Caramel Heart Development', waterRatio: 0.90, desc: 'Rich golden crema builds body and balanced sweetness.' },
+                    { start: 25, end: 30, name: '04 // Cut Shot at Target Yield', waterRatio: 1.0, desc: 'Stop pump right at 1:2 yield before blonde channeling begins.' }
+                ]
+            },
+            frenchpress: {
+                id: 'frenchpress',
+                name: 'French Press Immersion',
+                shortName: 'French Press',
+                ratio: 15,
+                bloomMultiplier: 2.0,
+                tagline: 'Ratio 1:15 // Full-Bodied & Rich',
+                grind: 'Coarse',
+                microns: '~850–1000 µm',
+                totalSeconds: 270,
+                phases: [
+                    { start: 0, end: 45, name: '01 // Full Immersion Pour', waterRatio: 1.0, desc: 'Pour all hot water aggressively over coarse grounds to agitate.' },
+                    { start: 45, end: 210, name: '02 // Undisturbed Steep', waterRatio: 1.0, desc: 'Place lid on top without plunging; let crust extract evenly.' },
+                    { start: 210, end: 240, name: '03 // Break Crust & Skim', waterRatio: 1.0, desc: 'Stir top crust gently and spoon off floating foam for clarity.' },
+                    { start: 240, end: 270, name: '04 // Plunge to Surface & Serve', waterRatio: 1.0, desc: 'Press mesh filter just to the coffee bed and decant immediately.' }
+                ]
+            }
+        };
+
+        const weightMultipliers = {
+            '250g': 1,
+            '500g': 1.85,
+            '1kg': 3.5
+        };
+
+        let selectedRoast = 'All';
+        let selectedFlavor = 'All';
+        let activeMethodId = 'v60';
+        let currentDose = 20;
+        let activeBean = coffeeCatalog[0];
+
+        let timerSeconds = 0;
+        let timerInterval = null;
+        let isTimerRunning = false;
+
+        let subCadence = 'Every 2 Weeks';
+        let subBags = 2;
+        let subPrice = 36;
+
+        let bag = [];
+
+        const coffeeGrid = document.getElementById('coffee-grid');
+        const methodSelector = document.getElementById('method-selector');
+        const doseSlider = document.getElementById('dose-slider');
+        const doseInput = document.getElementById('dose-input');
+        const timerRing = document.getElementById('timer-ring');
+        const timerDisplay = document.getElementById('timer-display');
+        const timerTotalLabel = document.getElementById('timer-total-label');
+        const timerStartBtn = document.getElementById('timer-start-btn');
+        const timerPauseBtn = document.getElementById('timer-pause-btn');
+        const timerResetBtn = document.getElementById('timer-reset-btn');
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = message;
+            toast.classList.remove('opacity-0', 'translate-y-4');
+            clearTimeout(window.toastTimeout);
+            window.toastTimeout = setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-4');
+            }, 2600);
+        }
+
+        function formatTime(secs) {
+            const mins = Math.floor(secs / 60).toString().padStart(2, '0');
+            const remSecs = (secs % 60).toString().padStart(2, '0');
+            return `${mins}:${remSecs}`;
+        }
+
+        function renderCatalog() {
+            const filtered = coffeeCatalog.filter(bean => {
+                const matchRoast = selectedRoast === 'All' || bean.roast === selectedRoast;
+                const matchFlavor = selectedFlavor === 'All' || bean.flavors.includes(selectedFlavor);
+                return matchRoast && matchFlavor;
+            });
+
+            if (filtered.length === 0) {
+                coffeeGrid.innerHTML = `
+                    <div class="col-span-full text-center py-16 rounded-3xl bg-roast border border-cream/10 space-y-3">
+                        <i class="fa-solid fa-mug-saucer text-3xl text-parchment"></i>
+                        <h3 class="font-serif text-xl font-bold text-cream">No micro-lots match that exact combination</h3>
+                        <p class="text-xs text-parchment">Try resetting your roast or flavor profile filters to explore all seasonal harvests.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            coffeeGrid.innerHTML = filtered.map(bean => {
+                const roastBadgeStyle = bean.roast === 'Light'
+                    ? 'bg-sage/20 text-sage border-sage/40'
+                    : bean.roast === 'Medium'
+                        ? 'bg-copper/20 text-copper border-copper/40'
+                        : 'bg-crema text-cream border-cream/25';
+
+                return `
+                    <article class="rounded-3xl bg-roast border border-cream/10 overflow-hidden flex flex-col justify-between hover:border-copper/45 transition-all duration-300 group shadow-lg">
+                        <div>
+                            <div class="relative h-52 overflow-hidden">
+                                <img src="${bean.image}"
+                                     onerror="this.src='https://placehold.co/600x400/1E1916/C87D55?text=${encodeURIComponent(bean.name)}'"
+                                     alt="${bean.name}"
+                                     class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                                <div class="absolute inset-0 bg-gradient-to-t from-roast via-transparent to-transparent"></div>
+                                <div class="absolute top-3 left-3 flex flex-wrap gap-1.5">
+                                    <span class="px-2.5 py-1 rounded-full border text-[10px] font-mono font-bold uppercase backdrop-blur-md ${roastBadgeStyle}">
+                                        ${bean.roast} Roast
+                                    </span>
+                                    ${bean.flavors.map(f => `
+                                        <span class="px-2.5 py-1 rounded-full bg-espresso/85 border border-cream/15 text-[10px] font-mono text-cream backdrop-blur-md">
+                                            ${f}
+                                        </span>
+                                    `).join('')}
+                                </div>
+                                <div class="absolute bottom-3 right-3 px-3 py-1 rounded-full bg-espresso/90 border border-cream/15 font-mono text-sm font-bold text-cream">
+                                    $${bean.price250g.toFixed(2)}
+                                </div>
+                            </div>
+
+                            <div class="p-6 space-y-3">
+                                <div>
+                                    <span class="font-mono text-[11px] uppercase tracking-wider text-copper">${bean.region}</span>
+                                    <h3 class="font-serif text-xl font-bold text-cream group-hover:text-copper transition-colors mt-0.5">${bean.name}</h3>
+                                </div>
+
+                                <!-- Tasting Notes Pills -->
+                                <div class="flex flex-wrap gap-1.5">
+                                    ${bean.notes.map(note => `
+                                        <span class="px-2.5 py-1 rounded-lg bg-espresso border border-cream/10 text-[11px] text-parchment">
+                                            ${note}
+                                        </span>
+                                    `).join('')}
+                                </div>
+
+                                <!-- Elevation & Process -->
+                                <div class="grid grid-cols-2 gap-2 pt-2 border-t border-cream/10 font-mono text-[11px] text-parchment">
+                                    <div>
+                                        <span class="block text-[9px] uppercase opacity-70">Elevation</span>
+                                        <span class="text-cream font-semibold">${bean.elevation}</span>
+                                    </div>
+                                    <div>
+                                        <span class="block text-[9px] uppercase opacity-70">Process</span>
+                                        <span class="text-cream font-semibold">${bean.process}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="px-6 pb-6 pt-1 flex items-center gap-2">
+                            <button onclick="addToBag('${bean.id}')" class="flex-1 py-3 px-3 rounded-xl bg-copper hover:brightness-110 text-espresso font-bold text-xs flex items-center justify-center gap-1.5 transition-all">
+                                <i class="fa-solid fa-plus"></i>
+                                <span>Add to Bag</span>
+                            </button>
+                            <button onclick="loadBeanIntoBrewLab('${bean.id}')" title="Load into Brew Lab" class="py-3 px-3.5 rounded-xl bg-espresso hover:bg-crema border border-cream/15 text-cream font-semibold text-xs flex items-center gap-1.5 transition-colors">
+                                <i class="fa-solid fa-flask text-sage"></i>
+                                <span>Brew</span>
+                            </button>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        function loadBeanIntoBrewLab(beanId) {
+            const bean = coffeeCatalog.find(b => b.id === beanId);
+            if (!bean) return;
+            activeBean = bean;
+            activeMethodId = bean.recommendedMethod;
+            resetTimer();
+            renderBrewLab();
+            document.getElementById('brew-lab').scrollIntoView({ behavior: 'smooth' });
+            showToast(`Loaded ${bean.name} (${brewMethods[activeMethodId].name}) into Brew Lab.`);
+        }
+
+        function renderMethodButtons() {
+            methodSelector.innerHTML = Object.values(brewMethods).map(m => {
+                const isActive = m.id === activeMethodId;
+                return `
+                    <button onclick="selectBrewMethod('${m.id}')"
+                        class="p-3.5 rounded-2xl border text-left transition-all ${isActive ? 'bg-espresso border-copper shadow-lg shadow-copper/10' : 'bg-espresso/50 border-cream/10 hover:border-cream/25'}">
+                        <div class="flex items-center justify-between">
+                            <span class="font-bold text-xs sm:text-sm ${isActive ? 'text-copper' : 'text-cream'}">${m.shortName}</span>
+                            <span class="font-mono text-[11px] ${isActive ? 'text-sage font-bold' : 'text-parchment'}">1:${m.ratio}</span>
+                        </div>
+                        <span class="block font-mono text-[10px] text-parchment mt-1">${formatTime(m.totalSeconds)} brew</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectBrewMethod(methodId) {
+            activeMethodId = methodId;
+            resetTimer();
+            renderBrewLab();
+        }
+
+        function getCalibratedTemp(roast, methodId) {
+            if (methodId === 'espresso') {
+                return roast === 'Light' ? 94 : roast === 'Medium' ? 92 : 90;
+            }
+            return roast === 'Light' ? 95 : roast === 'Medium' ? 92 : 89;
+        }
+
+        function renderBrewLab() {
+            renderMethodButtons();
+            const method = brewMethods[activeMethodId];
+            const totalWater = Math.round(currentDose * method.ratio);
+            const bloomWater = Math.round(currentDose * method.bloomMultiplier);
+            const tempC = getCalibratedTemp(activeBean.roast, activeMethodId);
+
+            document.getElementById('brew-bean-name').textContent = `${activeBean.name} (${activeBean.roast} Roast)`;
+            document.getElementById('method-title').textContent = method.name;
+            document.getElementById('method-subtitle').textContent = method.tagline;
+            document.getElementById('method-ratio-badge').textContent = `1 : ${method.ratio}`;
+
+            document.getElementById('calc-water').textContent = `${totalWater} g`;
+            document.getElementById('calc-bloom').textContent = `${bloomWater} g`;
+            document.getElementById('calc-temp').textContent = `${tempC} °C`;
+            document.getElementById('calc-temp-note').textContent = `Tuned for ${activeBean.roast} Roast`;
+            document.getElementById('calc-grind').textContent = method.grind;
+            document.getElementById('calc-microns').textContent = method.microns;
+
+            timerTotalLabel.textContent = `/ ${formatTime(method.totalSeconds)} TARGET`;
+            updateTimerVisuals();
+        }
+
+        function updateTimerVisuals() {
+            const method = brewMethods[activeMethodId];
+            const totalWater = Math.round(currentDose * method.ratio);
+            const circumference = 326.72;
+            const progress = Math.min(1, timerSeconds / method.totalSeconds);
+            timerRing.style.strokeDashoffset = circumference - (progress * circumference);
+            timerDisplay.textContent = formatTime(timerSeconds);
+
+            let activePhase = method.phases[0];
+            for (const phase of method.phases) {
+                if (timerSeconds >= phase.start && timerSeconds < phase.end) {
+                    activePhase = phase;
+                    break;
+                }
+                if (timerSeconds >= method.totalSeconds) {
+                    activePhase = method.phases[method.phases.length - 1];
+                }
+            }
+
+            const phaseBadge = document.getElementById('current-phase-badge');
+            const phaseTitle = document.getElementById('current-phase-title');
+            const phaseDesc = document.getElementById('current-phase-desc');
+
+            if (timerSeconds === 0 && !isTimerRunning) {
+                phaseBadge.textContent = 'READY TO BREW';
+                phaseBadge.className = 'inline-block px-3 py-1 rounded-full bg-sage/20 text-sage border border-sage/40 font-mono text-[11px] font-bold uppercase';
+                phaseTitle.textContent = activePhase.name;
+                phaseDesc.textContent = activePhase.desc;
+            } else if (timerSeconds >= method.totalSeconds) {
+                phaseBadge.textContent = 'EXTRACTION COMPLETE';
+                phaseBadge.className = 'inline-block px-3 py-1 rounded-full bg-copper/20 text-copper border border-copper/40 font-mono text-[11px] font-bold uppercase';
+                phaseTitle.textContent = 'Swirl, Decant & Enjoy';
+                phaseDesc.textContent = `Target yield of ${totalWater}g achieved. Allow cup to cool to ~60°C for peak flavor clarity.`;
+            } else {
+                phaseBadge.textContent = `ACTIVE // ${formatTime(activePhase.start)} – ${formatTime(activePhase.end)}`;
+                phaseBadge.className = 'inline-block px-3 py-1 rounded-full bg-copper/20 text-copper border border-copper/40 font-mono text-[11px] font-bold uppercase';
+                phaseTitle.textContent = activePhase.name;
+                phaseDesc.textContent = activePhase.desc;
+            }
+
+            document.getElementById('brew-phases-list').innerHTML = method.phases.map(phase => {
+                const isCurrent = (isTimerRunning || timerSeconds > 0) && timerSeconds >= phase.start && timerSeconds < phase.end;
+                const isDone = timerSeconds >= phase.end;
+                const targetGrams = Math.round(totalWater * phase.waterRatio);
+
+                return `
+                    <div class="p-3 rounded-xl border transition-all flex items-center justify-between gap-3 ${isCurrent ? 'bg-crema border-copper' : isDone ? 'bg-roast/60 border-sage/30 opacity-75' : 'bg-roast border-cream/10'}">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="font-mono text-[11px] px-2 py-0.5 rounded ${isCurrent ? 'bg-copper text-espresso font-bold' : 'bg-espresso text-parchment'}">
+                                ${formatTime(phase.start)}
+                            </span>
+                            <span class="text-xs font-semibold truncate ${isCurrent ? 'text-cream' : 'text-parchment'}">${phase.name}</span>
+                        </div>
+                        <span class="font-mono text-xs font-bold flex-shrink-0 ${isCurrent ? 'text-copper' : 'text-sage'}">
+                            ${targetGrams}g
+                        </span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function startTimer() {
+            if (isTimerRunning) return;
+            const method = brewMethods[activeMethodId];
+            if (timerSeconds >= method.totalSeconds) {
+                timerSeconds = 0;
+            }
+            isTimerRunning = true;
+            timerStartBtn.disabled = true;
+            timerStartBtn.classList.add('opacity-50');
+            timerPauseBtn.disabled = false;
+            updateTimerVisuals();
+
+            timerInterval = setInterval(() => {
+                timerSeconds += 1;
+                updateTimerVisuals();
+                if (timerSeconds >= method.totalSeconds) {
+                    pauseTimer();
+                    showToast(`${method.name} extraction complete!`);
+                }
+            }, 1000);
+        }
+
+        function pauseTimer() {
+            isTimerRunning = false;
+            clearInterval(timerInterval);
+            timerStartBtn.disabled = false;
+            timerStartBtn.classList.remove('opacity-50');
+            timerPauseBtn.disabled = true;
+            updateTimerVisuals();
+        }
+
+        function resetTimer() {
+            pauseTimer();
+            timerSeconds = 0;
+            updateTimerVisuals();
+        }
+
+        function addToBag(beanId, weight = '250g') {
+            const bean = coffeeCatalog.find(b => b.id === beanId);
+            if (!bean) return;
+
+            const key = `${beanId}-${weight}`;
+            const unitPrice = +(bean.price250g * weightMultipliers[weight]).toFixed(2);
+            const existing = bag.find(item => item.key === key);
+
+            if (existing) {
+                existing.qty += 1;
+            } else {
+                bag.push({
+                    key,
+                    id: bean.id,
+                    name: bean.name,
+                    subtitle: `${bean.roast} Roast • ${bean.process}`,
+                    weight,
+                    unitPrice,
+                    qty: 1,
+                    isSubscription: false
+                });
+            }
+
+            updateBagUI();
+            showToast(`Added ${bean.name} (${weight}) to Tasting Bag.`);
+        }
+
+        function addSubscriptionToBag() {
+            const grind = document.getElementById('sub-grind-select').value;
+            const key = `sub-${subBags}-${subCadence}-${grind}`;
+            const existing = bag.find(item => item.key === key);
+
+            if (existing) {
+                existing.qty += 1;
+            } else {
+                bag.push({
+                    key,
+                    id: 'subscription',
+                    name: `Roaster's Box (${subBags} × 250g)`,
+                    subtitle: `${subCadence} • ${grind}`,
+                    weight: `${subBags * 250}g`,
+                    unitPrice: subPrice,
+                    qty: 1,
+                    isSubscription: true
+                });
+            }
+
+            updateBagUI();
+            openBagDrawer();
+            showToast(`Added Recurring Roaster's Box to Tasting Bag.`);
+        }
+
+        function changeBagWeight(key, newWeight) {
+            const itemIndex = bag.findIndex(i => i.key === key);
+            if (itemIndex === -1) return;
+            const item = bag[itemIndex];
+            if (item.isSubscription || item.weight === newWeight) return;
+
+            const bean = coffeeCatalog.find(b => b.id === item.id);
+            const newKey = `${item.id}-${newWeight}`;
+            const newUnitPrice = +(bean.price250g * weightMultipliers[newWeight]).toFixed(2);
+
+            const duplicate = bag.find(i => i.key === newKey);
+            if (duplicate) {
+                duplicate.qty += item.qty;
+                bag.splice(itemIndex, 1);
+            } else {
+                item.key = newKey;
+                item.weight = newWeight;
+                item.unitPrice = newUnitPrice;
+            }
+            updateBagUI();
+        }
+
+        function updateBagQty(key, delta) {
+            const idx = bag.findIndex(i => i.key === key);
+            if (idx === -1) return;
+            bag[idx].qty += delta;
+            if (bag[idx].qty <= 0) {
+                bag.splice(idx, 1);
+            }
+            updateBagUI();
+        }
+
+        function updateBagUI() {
+            const totalItems = bag.reduce((sum, i) => sum + i.qty, 0);
+            document.getElementById('bag-count-badge').textContent = totalItems;
+
+            const container = document.getElementById('bag-items-container');
+            const checkoutBtn = document.getElementById('checkout-bag-btn');
+
+            if (bag.length === 0) {
+                container.innerHTML = `
+                    <div class="h-full flex flex-col items-center justify-center text-center py-12 space-y-3">
+                        <div class="w-14 h-14 rounded-2xl bg-crema flex items-center justify-center text-parchment text-xl">
+                            <i class="fa-solid fa-mug-hot"></i>
+                        </div>
+                        <p class="font-serif text-lg font-bold text-cream">Your tasting bag is empty</p>
+                        <p class="text-xs text-parchment max-w-xs">Select any single-origin harvest or build a recurring roaster's box to begin.</p>
+                    </div>
+                `;
+                checkoutBtn.disabled = true;
+            } else {
+                container.innerHTML = bag.map(item => `
+                    <div class="p-4 rounded-2xl bg-espresso border border-cream/10 space-y-3">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="min-w-0">
+                                <h4 class="font-serif font-bold text-base text-cream truncate">${item.name}</h4>
+                                <p class="text-[11px] font-mono text-parchment mt-0.5">${item.subtitle}</p>
+                            </div>
+                            <span class="font-mono text-sm font-bold text-copper">$${(item.unitPrice * item.qty).toFixed(2)}</span>
+                        </div>
+
+                        <div class="flex items-center justify-between gap-2 pt-2 border-t border-cream/10">
+                            ${!item.isSubscription ? `
+                                <div class="flex items-center gap-1">
+                                    ${['250g', '500g', '1kg'].map(w => `
+                                        <button onclick="changeBagWeight('${item.key}', '${w}')"
+                                            class="px-2 py-1 rounded-lg font-mono text-[10px] transition-colors ${item.weight === w ? 'bg-copper text-espresso font-bold' : 'bg-roast text-parchment hover:text-cream border border-cream/10'}">
+                                            ${w}
+                                        </button>
+                                    `).join('')}
+                                </div>
+                            ` : `<span class="font-mono text-[10px] uppercase text-sage">Recurring Plan</span>`}
+
+                            <div class="flex items-center gap-2 bg-roast rounded-xl px-2 py-1 border border-cream/10">
+                                <button onclick="updateBagQty('${item.key}', -1)" class="w-6 h-6 rounded-lg hover:bg-crema text-parchment hover:text-cream flex items-center justify-center text-xs">
+                                    <i class="fa-solid fa-minus"></i>
+                                </button>
+                                <span class="font-mono text-xs font-bold text-cream w-4 text-center">${item.qty}</span>
+                                <button onclick="updateBagQty('${item.key}', 1)" class="w-6 h-6 rounded-lg hover:bg-crema text-parchment hover:text-cream flex items-center justify-center text-xs">
+                                    <i class="fa-solid fa-plus"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+                checkoutBtn.disabled = false;
+            }
+
+            const subtotal = bag.reduce((sum, i) => sum + (i.unitPrice * i.qty), 0);
+            const freeShipThreshold = 45;
+            const hasSub = bag.some(i => i.isSubscription);
+            const isFreeShip = subtotal >= freeShipThreshold || hasSub;
+            const shippingCost = bag.length === 0 ? 0 : (isFreeShip ? 0 : 5);
+
+            const pct = bag.length === 0 ? 0 : (isFreeShip ? 100 : Math.min(100, Math.round((subtotal / freeShipThreshold) * 100)));
+            document.getElementById('shipping-progress-bar').style.width = `${pct}%`;
+            document.getElementById('shipping-pct-text').textContent = `${pct}%`;
+
+            if (isFreeShip && bag.length > 0) {
+                document.getElementById('shipping-status-text').textContent = 'Complimentary express shipping unlocked';
+            } else {
+                const remaining = Math.max(0, freeShipThreshold - subtotal).toFixed(2);
+                document.getElementById('shipping-status-text').textContent = `Add $${remaining} for complimentary express shipping`;
+            }
+
+            document.getElementById('bag-shipping-cost').textContent = isFreeShip && bag.length > 0 ? 'FREE' : `$${shippingCost.toFixed(2)}`;
+            document.getElementById('bag-subtotal').textContent = `$${(subtotal + shippingCost).toFixed(2)}`;
+        }
+
+        const bagBackdrop = document.getElementById('bag-backdrop');
+        const bagDrawer = document.getElementById('bag-drawer');
+
+        function openBagDrawer() {
+            bagBackdrop.classList.remove('hidden');
+            setTimeout(() => {
+                bagBackdrop.classList.remove('opacity-0');
+                bagDrawer.classList.remove('translate-x-full');
+            }, 10);
+        }
+
+        function closeBagDrawer() {
+            bagBackdrop.classList.add('opacity-0');
+            bagDrawer.classList.add('translate-x-full');
+            setTimeout(() => bagBackdrop.classList.add('hidden'), 300);
+        }
+
+        document.querySelectorAll('.roast-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.roast-btn').forEach(b => {
+                    b.className = 'roast-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-espresso text-parchment border border-cream/10 hover:text-cream transition-all';
+                });
+                btn.className = 'roast-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-copper text-espresso transition-all';
+                selectedRoast = btn.dataset.roast;
+                renderCatalog();
+            });
+        });
+
+        document.querySelectorAll('.flavor-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.flavor-btn').forEach(b => {
+                    b.className = 'flavor-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-espresso text-parchment border border-cream/10 hover:text-cream transition-all';
+                });
+                btn.className = 'flavor-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-sage text-espresso transition-all';
+                selectedFlavor = btn.dataset.flavor;
+                renderCatalog();
+            });
+        });
+
+        document.getElementById('reset-filters-btn').addEventListener('click', () => {
+            selectedRoast = 'All';
+            selectedFlavor = 'All';
+            document.querySelectorAll('.roast-btn').forEach((b, idx) => {
+                b.className = idx === 0
+                    ? 'roast-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-copper text-espresso transition-all'
+                    : 'roast-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-espresso text-parchment border border-cream/10 hover:text-cream transition-all';
+            });
+            document.querySelectorAll('.flavor-btn').forEach((b, idx) => {
+                b.className = idx === 0
+                    ? 'flavor-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-sage text-espresso transition-all'
+                    : 'flavor-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-espresso text-parchment border border-cream/10 hover:text-cream transition-all';
+            });
+            renderCatalog();
+        });
+
+        doseSlider.addEventListener('input', e => {
+            currentDose = parseInt(e.target.value, 10) || 20;
+            doseInput.value = currentDose;
+            renderBrewLab();
+        });
+
+        doseInput.addEventListener('input', e => {
+            const clamped = Math.min(60, Math.max(10, parseInt(e.target.value, 10) || 10));
+            currentDose = clamped;
+            doseSlider.value = clamped;
+            renderBrewLab();
+        });
+
+        document.querySelectorAll('.quick-dose-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                currentDose = parseInt(btn.dataset.dose, 10);
+                doseSlider.value = currentDose;
+                doseInput.value = currentDose;
+                renderBrewLab();
+            });
+        });
+
+        timerStartBtn.addEventListener('click', startTimer);
+        timerPauseBtn.addEventListener('click', pauseTimer);
+        timerResetBtn.addEventListener('click', resetTimer);
+
+        document.querySelectorAll('.sub-cadence-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.sub-cadence-btn').forEach(b => {
+                    b.className = 'sub-cadence-btn py-2 px-3 rounded-xl bg-espresso text-parchment border border-cream/10 font-semibold text-xs hover:text-cream transition-all';
+                });
+                btn.className = 'sub-cadence-btn py-2 px-3 rounded-xl bg-copper text-espresso font-bold text-xs transition-all';
+                subCadence = btn.dataset.cadence;
+            });
+        });
+
+        document.querySelectorAll('.sub-bags-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.sub-bags-btn').forEach(b => {
+                    b.className = 'sub-bags-btn py-2 px-3 rounded-xl bg-espresso text-parchment border border-cream/10 font-semibold text-xs hover:text-cream transition-all';
+                });
+                btn.className = 'sub-bags-btn py-2 px-3 rounded-xl bg-sage text-espresso font-bold text-xs transition-all';
+                subBags = parseInt(btn.dataset.bags, 10);
+                subPrice = parseFloat(btn.dataset.price);
+                document.getElementById('sub-btn-label').textContent = `Add ${subBags}-Bag Box ($${subPrice.toFixed(2)})`;
+            });
+        });
+
+        document.getElementById('add-sub-box-btn').addEventListener('click', addSubscriptionToBag);
+
+        document.getElementById('open-bag-btn').addEventListener('click', openBagDrawer);
+        document.getElementById('close-bag-btn').addEventListener('click', closeBagDrawer);
+        bagBackdrop.addEventListener('click', closeBagDrawer);
+
+        document.getElementById('checkout-bag-btn').addEventListener('click', () => {
+            const total = document.getElementById('bag-subtotal').textContent;
+            bag = [];
+            updateBagUI();
+            closeBagDrawer();
+            showToast(`Roast order (${total}) confirmed! Queued for Batch #049.`);
+        });
+
+        renderCatalog();
+        renderBrewLab();
+        updateBagUI();
+    </script>
+</body>
+</html>
